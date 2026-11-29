@@ -6,8 +6,8 @@
 
 Fixes startup errors caused by removed font assets and restores the drawing font after measuring labels, preventing subsequent native Scribble/JEI errors. Preserves the original attribution, script key/ID, 16 spare items and mod-management behavior. The ten empty language JSON files remain necessary for the current native language loader.
 
-Download [Modlist_v1.4.1.zip](https://github.com/2686808092/TinkerlandsModList/releases/tag/v1.4.1), place it in the game's `mods` directory without extracting, and remove the previous ModList ZIP. Build from this directory using `python build.py`.
+Download [Modlist_v1.4.1.zip](https://github.com/SiRanOvO/TinkerlandsModList/releases/tag/v1.4.1), place it in the game's `mods` directory without extracting, and remove the previous ModList ZIP. Build from this directory using `python build.py`.
 
 Verification: 85 ten-language/coexistence assertions passed. Existing-save entry, region changes, native save, menu reload and independent-process disk reload completed alongside all installed mods. See [the verification record](verification/playtest-26971878.json). Storage was not loaded; no user save files are included.
 
-[返回模组总览 / All mods](https://github.com/2686808092/Tinkerlands-mods)
+[返回模组总览 / All mods](https://github.com/SiRanOvO/Tinkerlands-mods)
