@@ -4,13 +4,11 @@ function ModList_Language() {
     var _langs = variable_global_get("__ALL_LANGS__");
     var _index = variable_global_get("__LANG_ENUM");
     if (!is_array(_langs) || !is_real(_index) || _index < 0 || _index >= array_length(_langs)) return 0;
-    if (_langs[_index] == "chinese_simplified") return 1;
-    if (_langs[_index] == "chinese_traditional") return 2;
-    return 0;
+    return (_langs[_index] == "chinese_simplified" || _langs[_index] == "chinese_traditional") ? 1 : 0;
 }
 
-function ModList_Text(_text) {
-    var _language = ModList_Language();
+function ModList_Text(_text, _language = -1) {
+    if (_language < 0) _language = ModList_Language();
     if (_language == 0) return _text;
     switch (_text) {
 @TRANSLATION_CASES@

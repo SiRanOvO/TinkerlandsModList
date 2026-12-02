@@ -1,11 +1,12 @@
 """Build ModList with ten native language objects and localized display text."""
+import argparse
 import json
 from pathlib import Path
 import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.4.1'
+VERSION = '1.4.3'
 PACKAGE_NAME = f'Modlist_v{VERSION}.zip'
 SCRIPT_NAME = 'scripts/Modlist@main.json'
 LANGUAGES = ('english', 'spanish', 'french', 'german', 'portuguese', 'japanese',
@@ -16,17 +17,26 @@ def source_text():
     catalog = json.loads((ROOT / 'src/ui_text.json').read_text(encoding='utf-8'))
     cases = []
     for english, translated in catalog.items():
-        if not isinstance(translated, list) or len(translated) != 2 or not all(
-                isinstance(value, str) and value for value in translated):
+        if not isinstance(translated, str) or not translated:
             raise ValueError(f'Invalid UI translations: {english}')
-        literals = [json.dumps(value, ensure_ascii=False) for value in (english, *translated)]
-        cases.append(f'        case {literals[0]}: return (_language == 1) ? {literals[1]} : {literals[2]};')
+        cases.append(f'        case {json.dumps(english)}: return {json.dumps(translated, ensure_ascii=False)};')
     helper = (ROOT / 'src/localization.gml').read_text(encoding='utf-8')
     helper = helper.replace('@TRANSLATION_CASES@', '\n'.join(cases))
-    main = (ROOT / 'src/modlist.gml').read_text(encoding='utf-8')
+    update = (ROOT / 'src/modlist.gml').read_text(encoding='utf-8')
+    # The native save warning runs inside the menu update and shares its menu instance.
+    warning_marker = '\t// @SAVE_WARNING@\n'
+    if update.count(warning_marker) != 1:
+        raise ValueError('Expected one save warning include in the update callback')
+    warning = (ROOT / 'src/save_warning.gml').read_text(encoding='utf-8')
+    draw = (ROOT / 'src/draw.gml').read_text(encoding='utf-8')
+    main = update.replace(warning_marker, warning) + '\n' + draw
     if main.count('@VERSION@') != 3:
         raise ValueError('Expected version tokens in author header, report and panel')
-    return helper + '\n' + main.replace('@VERSION@', VERSION)
+    clips = (ROOT / 'src/gui_clip.gml').read_text(encoding='utf-8')
+    parts = [helper, clips]
+    for name in ('panel', 'scan', 'content', 'hooks', 'reload'):
+        parts.append((ROOT / f'src/{name}.gml').read_text(encoding='utf-8'))
+    return '\n'.join(parts + [main.replace('@VERSION@', VERSION)])
 
 
 def build(destination=None):
@@ -44,7 +54,7 @@ def build(destination=None):
     entries.update({language: b'{}' for language in LANGUAGES})
     destination.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED) as archive:
-        archive.comment = f'ModList {VERSION} | Original author: obfy | Language-switch compatibility fix'.encode('ascii')
+        archive.comment = f'ModList {VERSION} | Main menu mod manager'.encode('ascii')
         for name, payload in entries.items():
             info = zipfile.ZipInfo(name, (2026, 11, 15, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
@@ -63,4 +73,7 @@ def build(destination=None):
 
 
 if __name__ == '__main__':
-    print(build())
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--candidate', action='store_true', help='Write a candidate ZIP under verification/')
+    args = parser.parse_args()
+    print(build(ROOT / 'verification' / f'Modlist_v{VERSION}_candidate.zip' if args.candidate else None))

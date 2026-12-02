@@ -1,0 +1,113 @@
+{
+  "version": "1.4.3",
+  "steam_public_build": "27061276",
+  "asset": "Modlist_v1.4.3.zip",
+  "sha256": "ff7ebb8f9f4e838e5fdcfd71719b4ccb1b00836c9f39e2ce95f6d43114110229",
+  "bytes": 36263,
+  "decoded_script_sha256": "34653ed115d52e40bcc600c1cdc2fa2faab49b94a9ae896c9aa4733054df67ff",
+  "functional_regression": {
+    "passed": 172,
+    "failed_scenarios": 1,
+    "checks": {
+      "package": {
+        "passed": 29,
+        "failed": 0
+      },
+      "languages": {
+        "passed": 81,
+        "failed": 0
+      },
+      "qol-release": {
+        "passed": 7,
+        "failed": 0
+      },
+      "qol-current": {
+        "passed": 7,
+        "failed": 0
+      },
+      "startup-portuguese": {
+        "passed": 5,
+        "failed": 0
+      },
+      "startup-japanese": {
+        "passed": 5,
+        "failed": 0
+      },
+      "management": {
+        "passed": 29,
+        "failed": 1
+      },
+      "unload-callbacks": {
+        "passed": 6,
+        "failed": 0
+      },
+      "world-return": {
+        "passed": 3,
+        "failed": 0
+      }
+    },
+    "known_failure": "Adding an item-and-script ZIP while the game was running caused Mod.ReloadMods() to fail with a memory allocation error. Reproduced with JEI 1.7.5 and QoL 1.0.0 after removing ModList. A minimal observer-only control reloaded successfully."
+  },
+  "singleplayer_save_reload": {
+    "passed": 11,
+    "failed": 0,
+    "companions": [
+      "Just Enough Items 1.7.5",
+      "SiRan’s QoL 1.0.0"
+    ],
+    "checks": {
+      "write": [
+        "ModList active in the main menu",
+        "one native reforge token added to the backpack",
+        "empty cell found near the player before placement",
+        "native workbench placed in the previously empty cell",
+        "full map opened in the loaded world",
+        "full map closed and play resumed"
+      ],
+      "reload": [
+        "ModList active in the main menu",
+        "saved backpack quantity restored in a new process",
+        "saved workbench restored at the same world cell",
+        "full map opened in the loaded world",
+        "full map closed and play resumed"
+      ]
+    },
+    "scope": "Two independent game processes, one copied character and world. Native player and world saves. Short singleplayer session."
+  },
+  "qol_settings_overlap": {
+    "window_sizes": [
+      [
+        1440,
+        810
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "checks": "Text, switches and Back visible. Switch and Back operable with ModList open."
+  },
+  "performance": {
+    "unit": "microseconds per frame",
+    "baseline": "1.4.2 internal candidate",
+    "baseline_sha256": "782864b415e4faa02ff89ff4023fd105fe8b9cdc98cdaf9175a9972b6a5ebbf7",
+    "method": "The full ModList update and draw callbacks were timed in temporary instrumented copies. Two processes per version, 180 frames per steady-state scene; median of the process means. Whole-game FPS was not measured.",
+    "world_update": {
+      "before": 197.728,
+      "after": 9.756
+    },
+    "open_panel_update_plus_draw": {
+      "before": 1400.289,
+      "after": 1087.897
+    },
+    "large_list": {
+      "additional_zips": 128,
+      "frames": 90,
+      "processes_per_version": 1,
+      "update_plus_draw": {
+        "before": 69516.456,
+        "after": 5322.722
+      }
+    }
+  }
+}
