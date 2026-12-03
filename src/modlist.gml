@@ -1,5 +1,5 @@
 // ModList v@VERSION@ by obfy
-OnModUpdate(function()
+variable_global_set("__ML_UPDATE__", function()
 {
 	if (!instance_exists(objMenuMain)) return;
 	var _m = ModInstance.Find("ModList");
@@ -149,6 +149,7 @@ OnModUpdate(function()
 	var _on = [];
 	var _added = [];
 	var _foundSelf = false;
+	var _scan = variable_global_get("__ML_SCAN__");
 	var _aliases = [];
 	var _loadedAll = variable_global_get("__MOD_LIST__");
 	if (!is_array(_loadedAll)) _loadedAll = [];
@@ -172,9 +173,10 @@ OnModUpdate(function()
 		}
 		if (_base != "")
 		{
-			if (string_pos("modlist", _low) == 1)
+			if (string_pos("modlist", _low) == 1 || ModList_IsOwnArchive(_scan, _fn0))
 			{
 				_foundSelf = true;
+				if (ini_key_exists("want", _base)) ini_key_delete("want", _base);
 			}
 			else if (!ModList_Contains(_names, _base))
 			{
@@ -248,7 +250,9 @@ OnModUpdate(function()
 	_m.mlOn = _on;
 	_m.mlAdded = _added;
 
-	var _scan = variable_global_exists("__ML_SCAN__") ? variable_global_get("__ML_SCAN__") : {};
+	// Do not apply saved Off states until ownership has been resolved.
+	if (!_m.mlScanDone) return;
+	if (!is_struct(_scan)) _scan = {};
 
 	// mod was never loaded, have to reload everything
 	if (_anyReload && (_m.mlCool <= 0 || _m.mlForce))
@@ -506,3 +510,4 @@ OnModUpdate(function()
 		variable_global_set("__ML_SNAP__", undefined);
 	ModList_UpdateHooks(_m, _sOwn, _offF, _offZips);
 });
+OnModUpdate(variable_global_get("__ML_UPDATE__"));

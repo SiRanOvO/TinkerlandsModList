@@ -115,7 +115,8 @@ function ModList_Placeholders(_m, _scan) {
         var _keys = string_split(ini_read_string("items", _name, ""), "|");
         for (var _j = 0; _j < array_length(_keys); _j++) {
             var _key = _keys[_j];
-            if (_key == "") continue;
+            // Older versions could record the manager's own reserve slots as mod items.
+            if (_key == "" || string_pos("Modlist@spare_", _key) == 1) continue;
             if (_index < 0) array_push(_deleted, [_key, _name]);
             else if (!_m.mlOn[_index] || (is_struct(_info) && _info.ok && !ModList_Contains(_info.keys, "ITEM|" + _key)))
                 array_push(_off, [_key, _name]);

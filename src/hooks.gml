@@ -74,7 +74,11 @@ function ModList_UpdateHooks(_m, _owners, _off, _unknown) {
         }
         var _write = false;
         for (var _j = 0; _j < _size; _j++) {
-            var _target = ModList_HookDisabled(_keys[_j], _owners, _off, _unknown) ? _noop : _orig[_j];
+            var _callback = _orig[_j];
+            // Protect the actual registered functions even when the native event
+            // order differs from the inferred order of script owners.
+            var _self = _callback == variable_global_get("__ML_UPDATE__") || _callback == variable_global_get("__ML_DRAW__");
+            var _target = !_self && ModList_HookDisabled(_keys[_j], _owners, _off, _unknown) ? _noop : _callback;
             if (_live[_j] == _target) continue;
             _live[_j] = _target;
             _write = true;

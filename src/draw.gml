@@ -1,4 +1,4 @@
-OnModDrawGUIEnd(function()
+variable_global_set("__ML_DRAW__", function()
 {
 	if (!instance_exists(objMenuMain)) return;
 	// a world is loading: get out of the way (like the warning window's scroll bar)
@@ -449,3 +449,4 @@ OnModDrawGUIEnd(function()
 	draw_set_valign(fa_top);
 	draw_set_font(_prevFont);
 });
+OnModDrawGUIEnd(variable_global_get("__ML_DRAW__"));

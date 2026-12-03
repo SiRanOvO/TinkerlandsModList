@@ -64,6 +64,7 @@ function ModList_AnyEnabled(_m, _members) {
 }
 
 function ModList_SetEnabled(_m, _names, _enabled) {
+    if (!_m.mlScanDone) return;
     ini_open("modlist.ini");
     for (var _i = 0; _i < array_length(_m.mlNames); _i++) {
         if (!ModList_Contains(_names, _m.mlNames[_i])) continue;

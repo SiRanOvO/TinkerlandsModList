@@ -1,0 +1,26 @@
+{
+  "version": "1.4.4",
+  "steam_build_id": "27061276",
+  "game_version": "0.6.357.52",
+  "sha256": "282e0ce5d9dcdf8cb738f8229b2ae61eb1de1fac6abb338ecd2d993bdd7c223c",
+  "coexisting": [
+    "Just Enough Items 1.8.0",
+    "SiRan’s QoL 1.2.0"
+  ],
+  "engine_checks": {
+    "renamed_archive": 7,
+    "original_filename": 7,
+    "legacy_all_off_and_item_history": 10,
+    "ten_languages": 81,
+    "total_passed": 105,
+    "failed": 0
+  },
+  "rendered_switch_pixel_checks": {
+    "passed": 18,
+    "failed": 0
+  },
+  "scope": "Public-build isolated main menu; actual panel input handlers and rendered screenshots, ordinary fixture callback pause/resume, legacy persisted settings and all ten languages. Long gameplay and multiplayer not tested.",
+  "non_script_entries_unchanged": 26,
+  "script_key": "Modlist@main",
+  "script_id": 5470
+}

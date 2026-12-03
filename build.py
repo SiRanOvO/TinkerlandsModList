@@ -6,7 +6,7 @@ import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.4.3'
+VERSION = '1.4.4'
 PACKAGE_NAME = f'Modlist_v{VERSION}.zip'
 SCRIPT_NAME = 'scripts/Modlist@main.json'
 LANGUAGES = ('english', 'spanish', 'french', 'german', 'portuguese', 'japanese',

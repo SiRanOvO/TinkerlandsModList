@@ -56,6 +56,13 @@ function ModList_OpenArchive(_name, _size, _dir) {
     return _job;
 }
 
+// A renamed ZIP is still the manager if it contains its stable script key.
+function ModList_IsOwnArchive(_scan, _file) {
+    if (!is_struct(_scan)) return false;
+    var _info = variable_struct_get(_scan, _file);
+    return is_struct(_info) && _info.ok && ModList_Contains(_info.skeys, "Modlist@main");
+}
+
 function ModList_Scan(_m) {
     var _cache = variable_global_get("__ML_SCAN__");
     if (!is_struct(_cache)) {
@@ -114,7 +121,10 @@ function ModList_Scan(_m) {
     // Even a directory containing only ModList is a completed scan: remembered
     // items belonging to removed archives must still receive stand-ins.
     _m.mlScanDone = _m.mlScanIndex == array_length(_m.mlFiles);
-    if (!_m.mlScanDone || !_m.mlScanDirty) return;
+    if (!_m.mlScanDone) return;
+    // Refresh the catalogue before applying saved settings to newly identified ZIPs.
+    _m.mlTick = 9999;
+    if (!_m.mlScanDirty) return;
     _m.mlScanDirty = false;
     ini_open("modlist.ini");
     ini_section_delete("scan");
