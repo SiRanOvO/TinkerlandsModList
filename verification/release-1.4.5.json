@@ -1,0 +1,13 @@
+{
+  "version": "1.4.5",
+  "steam_build_id": "27119567",
+  "sha256": "372483d33171cd089b6b91e5630ffe9336977a57b3c52540abac60697fbd0ae0",
+  "scope": "Isolated Windows singleplayer, Steam public build",
+  "coexisting": ["Point Shop 1.0.1", "Just Enough Items 1.9.5", "SiRan's QoL 1.6.0 or 1.6.1"],
+  "language_checks_passed": 82,
+  "self_protection_checks_passed": 10,
+  "settings_text_and_back_button_captures_matched": 12,
+  "jei_restored_after_point_shop_layer_move": true,
+  "intentional_qol_suspension_verified": true,
+  "final_package_check": "With JEI 1.9.6, Point Shop 1.0.1 disabled and QoL 1.6.1, all three openings matched the original six captions and Back button."
+}
