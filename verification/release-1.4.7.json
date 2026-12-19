@@ -1,0 +1,15 @@
+{
+  "version": "1.4.7",
+  "steam_build_id": "27515571",
+  "sha256": "dc544eccbff836855f5d411bebf7d45d31c0bfdcbdbb87fce1280a9b9e98eb37",
+  "scope": "Steam public, Windows single-player, isolated main menu with the other five installed mods",
+  "checks": {
+    "languages": 104,
+    "management": 29,
+    "display_and_config": 8
+  },
+  "language_count": 10,
+  "post_install_startup_checks": 30,
+  "live_archive_addition_tested": false,
+  "upgrade": "Exit the game before changing ZIPs. Keep modlist.ini."
+}

@@ -7,6 +7,14 @@ function ModList_Language() {
     return (_langs[_index] == "chinese_simplified" || _langs[_index] == "chinese_traditional") ? 1 : 0;
 }
 
+// Some menu fonts lack curly quotes. Only convert the visible copy of a name.
+function ModList_DisplayName(_text) {
+    _text = string_replace_all(_text, "‘", "'");
+    _text = string_replace_all(_text, "’", "'");
+    _text = string_replace_all(_text, "“", chr(34));
+    return string_replace_all(_text, "”", chr(34));
+}
+
 function ModList_Text(_text, _language = -1) {
     if (_language < 0) _language = ModList_Language();
     if (_language == 0) return _text;

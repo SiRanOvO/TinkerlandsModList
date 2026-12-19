@@ -48,6 +48,7 @@
 						_lead = string_copy(_ln2, 1, _pe);
 						_ln2 = string_delete(_ln2, 1, _pe);
 					}
+					_ln2 = ModList_DisplayName(_ln2);
 					if (string_length(_ln2) > 25) _ln2 = string_copy(_ln2, 1, 25) + "...";
 					_pp.mlBody[_pt2] = (string_trim(_lead + _ln2) == "") ? "" : _tags + _lead + _ln2;
 				}

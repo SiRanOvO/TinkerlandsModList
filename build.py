@@ -7,7 +7,7 @@ import zipfile
 from siranlib import LANGUAGES, check_version, script_record, verify_package
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.4.6'
+VERSION = '1.4.7'
 PACKAGE_NAME = f'Modlist_v{VERSION}.zip'
 SCRIPT_NAME = 'scripts/Modlist@main.json'
 

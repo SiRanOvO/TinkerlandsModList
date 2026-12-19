@@ -272,14 +272,14 @@ variable_global_set("__ML_DRAW__", function()
 				draw_text_transformed(_X + 28, _mid, _on ? ModList_Text("ON", _language) : ModList_Text("OFF", _language), 0.38, 0.38, 0);
 				draw_set_halign(fa_left);
 
-				var _label = (_mi < array_length(_m.mlLabels)) ? _m.mlLabels[_mi] : _base;
+				var _label = (_mi < array_length(_m.mlLabels)) ? _m.mlLabels[_mi] : ModList_DisplayName(_base);
 				if (_m.mlEdit == "alias" && _m.mlEditKey == _base)
 				{
 					draw_set_color(c_black);
 					draw_rectangle(_X + 54, _ry + 3, _X + _W - 74, _ry + _RH - 5, false);
 					draw_set_color(c_white);
 					draw_rectangle(_X + 54, _ry + 3, _X + _W - 74, _ry + _RH - 5, true);
-					_label = _m.mlEditText + _caret;
+					_label = ModList_DisplayName(_m.mlEditText) + _caret;
 				}
 				if (_armed)
 				{

@@ -235,7 +235,8 @@ variable_global_set("__ML_UPDATE__", function()
 		_m.mlSortKey = [];
 		for (var _i = 0; _i < array_length(_aliases); _i++) {
 			array_push(_m.mlSortKey, string_lower(_aliases[_i]));
-			array_push(_m.mlLabels, ModList_Label(_aliases[_i], _needReload[_i] ? ModList_Text("  (loading...)") : ""));
+			var _display = ModList_DisplayName(_aliases[_i]);
+			array_push(_m.mlLabels, ModList_Label(_display, _needReload[_i] ? ModList_Text("  (loading...)") : ""));
 		}
 		draw_set_font(_before);
 		_m.mlAliases = _aliases;
@@ -447,7 +448,7 @@ variable_global_set("__ML_UPDATE__", function()
 					array_copy(_phRow, 0, _orig[3], 0, array_length(_orig[3]));
 					_phRow[0] = _phk;
 					_phRow[1] = _phk;
-					_phRow[2] = "Missing item (" + _phAll[_phi][1] + ")";
+					_phRow[2] = "Missing item (" + ModList_DisplayName(_phAll[_phi][1]) + ")";
 					// icon: the game's big gold question mark (sprite name or index, matching how the row stores it)
 					var _qmSpr = asset_get_index("sprGUIIngameIconQuestionMark");
 					if (array_length(_phRow) > 5 && _qmSpr != -1)
