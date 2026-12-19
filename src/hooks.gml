@@ -85,6 +85,7 @@ function ModList_UpdateHooks(_m, _owners, _off, _unknown) {
         variable_global_set("__ML_HOOKS__", _hk);
     }
     var _noop = variable_global_get("__ML_NOOP__");
+    var _update = variable_global_get("__ML_UPDATE__"), _draw = variable_global_get("__ML_DRAW__");
     var _names = variable_instance_get_names(_mod);
     var _map = {source: undefined};
     _hk.bad = 0;
@@ -125,7 +126,7 @@ function ModList_UpdateHooks(_m, _owners, _off, _unknown) {
             var _callback = _orig[_j];
             // Protect the actual registered functions even when the native event
             // order differs from the inferred order of script owners.
-            var _self = _callback == variable_global_get("__ML_UPDATE__") || _callback == variable_global_get("__ML_DRAW__");
+            var _self = _callback == _update || _callback == _draw;
             var _target = !_self && ModList_HookDisabled(_keys[_j], _owners, _off, _unknown) ? _noop : _callback;
             if (_target == _noop) array_push(_suspended, _callback);
             if (_live[_j] == _target) continue;

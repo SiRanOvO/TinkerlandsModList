@@ -322,16 +322,10 @@ variable_global_set("__ML_UPDATE__", function()
 			if (ModList_Belongs(_np, _offZips[_oz]) && !ModList_Contains(_offPat, _snap.prefixes[_p] + "@")) array_push(_offPat, _snap.prefixes[_p] + "@");
 		}
 	}
-	var _offKey = string(_off) + string(_offPat) + string(_phAll) + (_m.mlScanDone ? "" : "?");
-
-	if (variable_global_get("__ML_APPLIED__") == _offKey && _m.mlClicked)
-	{
-		_m.mlMsg = "Mods applied";
-		_m.mlMsgT = 210;
-	}
-
-	// strip disabled stuff out of the dbs
-	if (variable_global_get("__ML_APPLIED__") != _offKey && (_m.mlScanDone || _m.mlClicked))
+	// This section runs only after the scan has completed.
+	var _offKey = string(_off) + string(_offPat) + string(_phAll);
+	var _apply = variable_global_get("__ML_APPLIED__") != _offKey;
+	if (_apply)
 	{
 		var _changedDb = false;
 		for (var _b = 0; is_struct(_snap) && _b < array_length(_snap.dbs); _b++)
@@ -497,16 +491,15 @@ variable_global_set("__ML_UPDATE__", function()
 			if (is_callable(_sets)) _sets();
 		}
 		variable_global_set("__ML_APPLIED__", _offKey);
-		if (array_length(_off) > 0 || _m.mlClicked)
-		{
-			_m.mlMsg = "Mods applied";
-			_m.mlMsgT = 210;
-		}
 	}
-
+	if (_m.mlClicked || (_apply && _hasOff))
+	{
+		_m.mlMsg = "Mods applied";
+		_m.mlMsgT = 210;
+	}
 	_m.mlClicked = false;
 
-	if (!_filtering && is_struct(_snap) && variable_global_get("__ML_APPLIED__") == _offKey)
+	if (!_filtering && is_struct(_snap))
 		variable_global_set("__ML_SNAP__", undefined);
 	ModList_UpdateHooks(_m, _sOwn, _offF, _offZips);
 });

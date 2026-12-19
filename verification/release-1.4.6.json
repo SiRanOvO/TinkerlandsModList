@@ -1,0 +1,20 @@
+{
+  "version": "1.4.6",
+  "steam_build_id": "27515571",
+  "sha256": "5881ea916cc1fdaddb90cf1aa7936935262570e8c9e0a58c62743e64256bf84b",
+  "scope": "Steam public, Windows single-player, isolated copies",
+  "checks": {
+    "package": 29,
+    "languages": 84,
+    "qol-release": 7,
+    "qol-current": 7,
+    "startup-portuguese": 5,
+    "startup-japanese": 5,
+    "management": 29,
+    "unload-callbacks": 6,
+    "world-return": 3
+  },
+  "additional_menu_rebuild_run": 94,
+  "live_archive_addition_tested": false,
+  "upgrade": "Add or replace ZIPs with the game closed."
+}

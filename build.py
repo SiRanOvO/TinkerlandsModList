@@ -2,15 +2,14 @@
 import argparse
 import json
 from pathlib import Path
-import re
 import zipfile
 
+from siranlib import LANGUAGES, check_version, script_record, verify_package
+
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.4.5'
+VERSION = '1.4.6'
 PACKAGE_NAME = f'Modlist_v{VERSION}.zip'
 SCRIPT_NAME = 'scripts/Modlist@main.json'
-LANGUAGES = ('english', 'spanish', 'french', 'german', 'portuguese', 'japanese',
-             'korean', 'chinese_traditional', 'chinese_simplified', 'russian')
 
 
 def source_text():
@@ -40,12 +39,10 @@ def source_text():
 
 
 def build(destination=None):
-    if not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', VERSION):
-        raise ValueError('VERSION must use x.x.x')
+    check_version(VERSION)
     destination = Path(destination) if destination else ROOT / PACKAGE_NAME
     source = source_text()
-    record = {'id': 5470, 'key': 'Modlist@main', 'event': 'E_CS_EVENT.None',
-              'code': source.replace(',', '#$#').replace('"', '%$%')}
+    record = script_record('Modlist@main', 5470, source)
     entries = {SCRIPT_NAME: json.dumps(record, ensure_ascii=False, indent=2).encode('utf-8')}
     # Preserve the original item records byte for byte, including GameMaker's accepted trailing commas.
     for index in range(1, 17):
@@ -65,8 +62,7 @@ def build(destination=None):
         assert set(archive.namelist()) == set(entries)
         for name, payload in entries.items():
             assert archive.read(name) == payload
-        restored = json.loads(archive.read(SCRIPT_NAME))['code']
-        assert restored.replace('#$#', ',').replace('%$%', '"') == source
+        verify_package(archive, {SCRIPT_NAME: source})
         for language in LANGUAGES:
             assert json.loads(archive.read(language)) == {}
     return destination
