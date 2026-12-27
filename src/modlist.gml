@@ -10,10 +10,19 @@ variable_global_set("__ML_UPDATE__", function()
 	if (!variable_instance_exists(_m, "mlReady"))
 	{
 		_m.mlReady = true;
+		if (!variable_global_exists("__ML_RELEASES__")) variable_global_set("__ML_RELEASES__", ModList_NewUpdateSession());
+		_m.mlUpdates = variable_global_get("__ML_RELEASES__");
+		_m.mlUpdatePage = false;
 		_m.mlOpen = true;
 		_m.mlNames = [];
 		_m.mlFiles = [];
 		_m.mlOn = [];
+		_m.mlLibrary = -1;
+		_m.mlClients = [];
+		_m.mlLinkLabels = [];
+		_m.mlLinkWarnings = [];
+		_m.mlConfirmUntil = 0;
+		_m.mlLinkMessage = "";
 		_m.mlLabels = [];
 		_m.mlTick = 9999;
 		_m.mlFlash = "";
@@ -139,6 +148,7 @@ variable_global_set("__ML_UPDATE__", function()
 		_m.mlLastTarget = "";
 	}
 	if (!_m.mlScanDone) ModList_Scan(_m);
+	ModList_UpdateTick(_m);
 
 	_m.mlTick += 1;
 	if (_m.mlTick < 30) return;
@@ -158,6 +168,11 @@ variable_global_set("__ML_UPDATE__", function()
 	ini_open("modlist.ini");
 	while (_fn0 != "")
 	{
+		// Keep the old catalogue in memory until the loader starts a new process.
+		if (_m.mlUpdates.restart) {
+			var _original = variable_struct_get(_m.mlUpdates.pending,_fn0);
+			if (is_string(_original)) _fn0 = _original;
+		}
 		var _low = string_lower(_fn0);
 		var _base = "";
 		var _dot = string_last_pos(".", _low);
@@ -225,18 +240,24 @@ variable_global_set("__ML_UPDATE__", function()
 		_m.mlScanIndex = 0;
 		_m.mlScanDone = false;
 		_m.mlItemsSaved = false;
+		_m.mlConfirmUntil = 0;
 	}
+	var _badges = _m.mlScanDone && (_m.mlLibrary >= 0 || array_length(_m.mlClients) > 0)
+		? ModList_LinkLabels(_m, _on) : [];
 	var _font = ModList_Font();
-	if (_filesChanged || !variable_instance_exists(_m, "mlAliases") || !ModList_Equal(_m.mlAliases, _aliases)
+	if (_filesChanged || !ModList_Equal(_m.mlLinkLabels, _badges) || !variable_instance_exists(_m, "mlAliases") || !ModList_Equal(_m.mlAliases, _aliases)
 		|| !ModList_Equal(_m.mlPending, _needReload) || _m.mlLabelLocale != _locale || _m.mlLabelFont != _font) {
 		var _before = draw_get_font();
 		draw_set_font(_font);
 		_m.mlLabels = [];
+		_m.mlLinkLabels = _badges;
 		_m.mlSortKey = [];
 		for (var _i = 0; _i < array_length(_aliases); _i++) {
 			array_push(_m.mlSortKey, string_lower(_aliases[_i]));
 			var _display = ModList_DisplayName(_aliases[_i]);
-			array_push(_m.mlLabels, ModList_Label(_display, _needReload[_i] ? ModList_Text("  (loading...)") : ""));
+			var _tag = _i < array_length(_badges) ? _badges[_i] : "";
+			var _space = _tag == "" ? 262 : 252 - string_width(_tag) * 0.37;
+			array_push(_m.mlLabels, ModList_Label(_display, _needReload[_i] ? ModList_Text("  (loading...)") : "", _space));
 		}
 		draw_set_font(_before);
 		_m.mlAliases = _aliases;
@@ -256,7 +277,7 @@ variable_global_set("__ML_UPDATE__", function()
 	if (!is_struct(_scan)) _scan = {};
 
 	// mod was never loaded, have to reload everything
-	if (_anyReload && (_m.mlCool <= 0 || _m.mlForce))
+	if (_anyReload && !_m.mlUpdates.restart && (_m.mlCool <= 0 || _m.mlForce))
 	{
 		_m.mlCool = 120;
 		_m.mlForce = false;
@@ -328,6 +349,14 @@ variable_global_set("__ML_UPDATE__", function()
 	var _apply = variable_global_get("__ML_APPLIED__") != _offKey;
 	if (_apply)
 	{
+		// Clients and providers can both stop ticking. Expose the applied switches by script key.
+		var _disabled = {};
+		for (var _i = 0; _i < array_length(_off); _i++) {
+			var _info = variable_struct_get(_scan, _off[_i]);
+			if (!is_struct(_info) || !_info.ok) continue;
+			for (var _j = 0; _j < array_length(_info.skeys); _j++) variable_struct_set(_disabled, _info.skeys[_j], true);
+		}
+		variable_global_set("__ML_DISABLED_SCRIPTS__", _disabled);
 		var _changedDb = false;
 		for (var _b = 0; is_struct(_snap) && _b < array_length(_snap.dbs); _b++)
 		{
@@ -495,7 +524,8 @@ variable_global_set("__ML_UPDATE__", function()
 	}
 	if (_m.mlClicked || (_apply && _hasOff))
 	{
-		_m.mlMsg = "Mods applied";
+		_m.mlMsg = _m.mlLinkMessage == "" ? "Mods applied" : _m.mlLinkMessage;
+		_m.mlLinkMessage = "";
 		_m.mlMsgT = 210;
 	}
 	_m.mlClicked = false;

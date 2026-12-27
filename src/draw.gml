@@ -12,6 +12,7 @@ variable_global_set("__ML_DRAW__", function()
 		array_push(_lines, "mods: " + string(_m.mlNames));
 		array_push(_lines, "files: " + string(_m.mlFiles));
 		array_push(_lines, "on: " + string(_m.mlOn));
+		array_push(_lines, "dependencies: " + string(_m.mlLinkLabels));
 		array_push(_lines, "folders: " + string(_m.mlFolders));
 		array_push(_lines, "loaded: " + string(variable_global_get("__MOD_LIST__")));
 		var _scn = variable_global_exists("__ML_SCAN__") ? variable_global_get("__ML_SCAN__") : undefined;
@@ -129,12 +130,17 @@ variable_global_set("__ML_DRAW__", function()
 	draw_set_alpha(1);
 	draw_set_color(c_black);
 	_frame(_X, _Y, _X + _W, _Y + _HH);
-	var _title = (_m.mlOpen ? "v" : ">") + "  " + ModList_Text("MODS", _language) + " (" + string(array_length(_m.mlNames)) + ")";
+	var _title = (_m.mlOpen ? "v" : ">") + "  ";
+	if (_m.mlOpen && _m.mlUpdatePage) _title += ModList_Text("Updates", _language);
+	else _title += ModList_Text("MODS", _language) + " (" + string(array_length(_m.mlNames)) + ")";
+	var _version = "v@VERSION@";
+	var _titleScale = min(0.6, (184 - string_width(_version)*0.32) / max(1,string_width(_title)));
 	draw_set_color(c_yellow);
-	draw_text_transformed(_X + 10, _Y + _HH * 0.5, _title, 0.6, 0.6, 0);
+	draw_text_transformed(_X + 10, _Y + _HH * 0.5, _title, _titleScale, _titleScale, 0);
 	draw_set_color(make_color_rgb(170, 160, 200));
-	draw_text_transformed(_X + 22 + string_width(_title) * 0.6, _Y + _HH * 0.5 + 2, "v@VERSION@", 0.32, 0.32, 0);
-	if (_m.mlOpen)
+	draw_text_transformed(_X + 16 + string_width(_title) * _titleScale, _Y + _HH * 0.5 + 2, _version, 0.32, 0.32, 0);
+	ModList_UpdateHeader(_m,_mx-_X,_my-_Y,_colBg,_colHi);
+	if (_m.mlOpen && !_m.mlUpdatePage)
 	{
 		var _sh = (_mx >= _X + _W - 96 && _mx <= _X + _W - 6 && _my >= _Y + 4 && _my <= _Y + _HH - 4);
 		draw_set_color(_sh ? _colHi : _colBg);
@@ -146,7 +152,10 @@ variable_global_set("__ML_DRAW__", function()
 	}
 
 	var _bottom = _Y + _HH;
-	if (_m.mlOpen)
+	if (_m.mlOpen && _m.mlUpdatePage) {
+		ModList_DrawUpdates(_m,_mx-_X,_my-_Y,_colBg,_colHi,_colBar);
+		_bottom = _FY + _FH;
+	} else if (_m.mlOpen)
 	{
 		var _nf = array_length(_m.mlFolders);
 		var _custom = _m.mlSec >= 1 && _m.mlSec - 1 < _nf;
@@ -230,7 +239,7 @@ variable_global_set("__ML_DRAW__", function()
 		}
 		draw_set_halign(fa_left);
 
-		var _view = _m.mlView;
+		var _view = _m.mlView, _linkHover = -1;
 		for (var _r = 0; _r < _ROWS; _r++)
 		{
 			var _ry = _RY + _r * _RH;
@@ -288,6 +297,14 @@ variable_global_set("__ML_DRAW__", function()
 				ModList_GuiClip(_clip, _guiArea, _X + 56, _ry, _W - 132, _RH);
 				draw_set_color(_armed ? make_color_rgb(255, 150, 150) : (_on ? c_white : c_gray));
 				draw_text_transformed(_X + 58, _mid, _label, 0.45, 0.45, 0);
+				if (!_armed && _mi < array_length(_m.mlLinkLabels) && _m.mlLinkLabels[_mi] != ""
+					&& !(_m.mlEdit == "alias" && _m.mlEditKey == _base)) {
+					if (_rhov) _linkHover = _mi;
+					draw_set_halign(fa_right);
+					draw_set_color(_m.mlLinkWarnings[_mi] ? make_color_rgb(255,185,86) : (_on ? make_color_rgb(145,208,242) : c_gray));
+					draw_text_transformed(_X + 320, _mid, _m.mlLinkLabels[_mi], 0.37, 0.37, 0);
+					draw_set_halign(fa_left);
+				}
 				gpu_set_scissor(_clip);
 
 				if (_custom && !_m.mlFolderEdit)
@@ -358,7 +375,8 @@ variable_global_set("__ML_DRAW__", function()
 		_frame(_X, _FY, _X + _W, _FY + _FH);
 		draw_set_halign(fa_center);
 		draw_set_color(make_color_rgb(150, 145, 175));
-		draw_text_transformed(_X + _W * 0.5, _FY + _FH * 0.5, ModList_Text("Shift + F1 - Copy debug txt", _language), 0.34, 0.34, 0);
+		var _footer = ModList_LinkFooter(_m, _linkHover);
+		draw_text_transformed(_X + _W * 0.5, _FY + _FH * 0.5, _footer, 0.34, 0.34, 0);
 		draw_set_halign(fa_left);
 		_bottom = _FY + _FH;
 
@@ -402,8 +420,10 @@ variable_global_set("__ML_DRAW__", function()
 	if (_m.mlMsgT > 0)
 	{
 		_m.mlMsgT -= 1;
-		ModList_Notice(_X, _bottom, ModList_Message(_m.mlMsg), _m.mlFrame);
-		_bottom += 24;
+		if (!_m.mlOpen || !_m.mlUpdatePage) {
+			ModList_Notice(_X, _bottom, ModList_Message(_m.mlMsg), _m.mlFrame);
+			_bottom += 24;
+		}
 	}
 	if (_m.mlErr != "")
 	{

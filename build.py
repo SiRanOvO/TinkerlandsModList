@@ -5,9 +5,10 @@ from pathlib import Path
 import zipfile
 
 from siranlib import LANGUAGES, check_version, script_record, verify_package
+from update_catalog import PROJECTS, INDEX
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.4.7'
+VERSION = '1.5.0'
 PACKAGE_NAME = f'Modlist_v{VERSION}.zip'
 SCRIPT_NAME = 'scripts/Modlist@main.json'
 
@@ -33,8 +34,17 @@ def source_text():
         raise ValueError('Expected version tokens in author header, report and panel')
     clips = (ROOT / 'src/gui_clip.gml').read_text(encoding='utf-8')
     parts = [helper, clips]
-    for name in ('panel', 'scan', 'content', 'hooks', 'reload'):
+    for name in ('panel', 'scan', 'dependencies', 'content', 'hooks', 'reload',
+                 'update_install', 'update_download', 'update_panel'):
         parts.append((ROOT / f'src/{name}.gml').read_text(encoding='utf-8'))
+    sources = [dict(repo=repo, title=title, prefix=prefix) for repo, (title, prefix) in PROJECTS.items()]
+    index = json.loads(INDEX.read_text(encoding='utf-8'))
+    if index['schema'] != 1 or [m['repo'] for m in index['mods']] != list(PROJECTS):
+        raise ValueError('Update catalogue does not match the supported projects')
+    definitions = '[' + ','.join('{repo:"%(repo)s",title:"%(title)s",prefix:"%(prefix)s"}' % d for d in sources) + ']'
+    updater = (ROOT / 'src/update_catalog.gml').read_text(encoding='utf-8')
+    parts.append(updater.replace('@UPDATE_SOURCES@', definitions).replace(
+        '@UPDATE_INDEX@', json.dumps(json.dumps(index, separators=(',', ':')))))
     return '\n'.join(parts + [main.replace('@VERSION@', VERSION)])
 
 

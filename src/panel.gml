@@ -65,6 +65,9 @@ function ModList_AnyEnabled(_m, _members) {
 
 function ModList_SetEnabled(_m, _names, _enabled) {
     if (!_m.mlScanDone) return;
+    _names = ModList_LinkSelection(_m, _names, _enabled);
+    if (is_undefined(_names)) return;
+    _m.mlConfirmUntil = 0;
     ini_open("modlist.ini");
     for (var _i = 0; _i < array_length(_m.mlNames); _i++) {
         if (!ModList_Contains(_names, _m.mlNames[_i])) continue;
@@ -107,8 +110,8 @@ function ModList_View(_m, _custom) {
     return _view;
 }
 
-function ModList_Label(_text, _suffix) {
-    var _maxWidth = 262 / 0.45;
+function ModList_Label(_text, _suffix, _width = 262) {
+    var _maxWidth = _width / 0.45;
     if (string_width(_text + _suffix) <= _maxWidth) return _text + _suffix;
     var _lo = 1;
     var _hi = string_length(_text);
@@ -214,6 +217,7 @@ function ModList_SectionClick(_m, _x) {
         ModList_EditFolder(_m, _section - 1);
     }
     if (_section != _m.mlSec) {
+        _m.mlConfirmUntil = 0;
         _m.mlSec = _section;
         _m.mlScroll = 0;
         _m.mlFolderEdit = false;
@@ -271,6 +275,17 @@ function ModList_Input(_m, _mx, _my, _click, _held, _wheelUp, _wheelDown) {
     var _y = _my - _m.mlPY;
     if (_click) _m.mlViewDirty = true;
     if (_m.mlEdit != "" && ModList_EditInput(_m, _x, _y, _click)) _click = false;
+    if (_m.mlOpen && !_m.mlHdrDown && !_m.mlSbDrag) {
+        if (_click && _x >= 204 && _x <= 298 && _y >= 4 && _y <= 26) {
+            _m.mlUpdatePage = !_m.mlUpdatePage;
+            _m.mlPop = -1;
+            return;
+        }
+        if (_m.mlUpdatePage && (_y >= 30 || _x >= 304)) {
+            if (_click) ModList_UpdateInput(_m.mlUpdates,_x,_y);
+            return;
+        }
+    }
     var _total = array_length(_m.mlView);
     var _maxScroll = max(0, _total - 10);
     if (_m.mlOpen && _x >= 0 && _x <= 400 && _y >= 64 && _y <= 344) {
@@ -311,6 +326,7 @@ function ModList_Input(_m, _mx, _my, _click, _held, _wheelUp, _wheelDown) {
                 ini_write_real("ui", "y", _m.mlPY);
             } else {
                 _m.mlOpen = !_m.mlOpen;
+                _m.mlConfirmUntil = 0;
                 ini_write_real("ui", "open", _m.mlOpen ? 1 : 0);
             }
             ini_close();

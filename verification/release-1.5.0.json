@@ -1,0 +1,20 @@
+{
+  "version": "1.5.0",
+  "steam_build_id": "27515571",
+  "sha256": "0d8f358a308159d65ee2f61f0f49cc659d27dee4ef710ef29c15fcc853da3c15",
+  "scope": "Steam public, Windows single-player, isolated copies. No live reload.",
+  "checks": {
+    "languages_and_coexistence": 106,
+    "management_and_restart": 29,
+    "github_release_downloads_and_restarts": 23,
+    "local_feed_and_world_return": 11
+  },
+  "github_downloads": [
+    "SiRans_QoL_1.8.0.zip",
+    "Just_Enough_Items_1.11.0.zip",
+    "SiRan.s.Presonal.Chinese_1.1.3.zip",
+    "Ptilopsis_Among_the_Clouds_1.1.0.zip"
+  ],
+  "catalogue": "The release candidate used its bundled catalogue for the public downloads. A local test server supplied the remote catalogue and a modified ZIP for the rejection and retry test.",
+  "upgrade": "Update ModList manually once from 1.4.x. Keep modlist.ini and restart after updates."
+}

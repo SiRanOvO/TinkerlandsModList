@@ -1,0 +1,30 @@
+name: Refresh ModList releases
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: modlist-catalogue
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 -B update_catalog.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Save changed releases
+        run: |
+          if ! git diff --quiet -- updates.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- updates.json
+            git commit -m 'Refresh ModList update catalogue' -- updates.json
+            git push origin HEAD:main
+          fi

@@ -29,9 +29,9 @@ function ModList_RecordKey(_path) {
     return _key;
 }
 
-function ModList_OpenArchive(_name, _size, _dir) {
+function ModList_OpenArchive(_name, _size, _dir, _digest) {
     if (directory_exists(_dir)) directory_destroy(_dir);
-    var _job = {file: _name, paths: [], i: 0, info: {ok: false, size: _size, keys: [], skeys: [], pre: []}};
+    var _job = {file: _name, paths: [], i: 0, info: {ok: false, size: _size, keys: [], skeys: [], pre: [], digest: _digest, link: false}};
     if (zip_unzip("mods/" + _name, _dir) <= 0) return _job;
     _job.info.ok = true;
     // The native file iterator has a single cursor. Finish the directory pass first.
@@ -75,6 +75,19 @@ function ModList_Scan(_m) {
         var _name = _m.mlFiles[_m.mlScanIndex];
         var _job = _m.mlScanJob;
         if (!is_struct(_job)) {
+            // A recreated menu must keep the original ownership table until a
+            // cold start. The old ZIP has already been moved into backups.
+            if (_m.mlUpdates.restart) {
+                var _kept = false;
+                for (var _u = 0; _u < array_length(_m.mlUpdates.rows); _u++) {
+                    var _row = _m.mlUpdates.rows[_u];
+                    if (_row.path == _name && _row.status == "Restart") _kept = true;
+                }
+                if (_kept) {
+                    _m.mlScanIndex++;
+                    continue;
+                }
+            }
             var _size = -1;
             var _file = file_bin_open("mods/" + _name, 0);
             if (_file != -1) {
@@ -91,11 +104,13 @@ function ModList_Scan(_m) {
                     if (is_struct(_old)) variable_struct_set(_cache, _name, _old);
                 }
             }
-            if (_size >= 0 && is_struct(_old) && variable_struct_get(_old, "size") == _size) {
+            // A development ZIP can be replaced by one of identical length and name.
+            var _digest = _size >= 0 ? sha1_file("mods/" + _name) : "";
+            if (_digest != "" && is_struct(_old) && variable_struct_get(_old, "digest") == _digest) {
                 _m.mlScanIndex++;
                 continue;
             }
-            _job = ModList_OpenArchive(_name, _size, _dir);
+            _job = ModList_OpenArchive(_name, _size, _dir, _digest);
             _m.mlScanJob = _job;
         }
         if (_job.i < array_length(_job.paths)) {
@@ -111,6 +126,7 @@ function ModList_Scan(_m) {
                 if (!ModList_Contains(_job.info.pre, _prefix)) array_push(_job.info.pre, _prefix);
             }
         } else {
+            if (_job.info.ok) _job.info.link = ModList_ReadLink(_dir, _job.info);
             if (directory_exists(_dir)) directory_destroy(_dir);
             variable_struct_set(_cache, _name, _job.info);
             _m.mlScanJob = undefined;
@@ -122,6 +138,7 @@ function ModList_Scan(_m) {
     // items belonging to removed archives must still receive stand-ins.
     _m.mlScanDone = _m.mlScanIndex == array_length(_m.mlFiles);
     if (!_m.mlScanDone) return;
+    ModList_BindLinks(_m, _cache);
     // Refresh the catalogue before applying saved settings to newly identified ZIPs.
     _m.mlTick = 9999;
     if (!_m.mlScanDirty) return;

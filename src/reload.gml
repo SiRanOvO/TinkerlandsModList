@@ -14,6 +14,7 @@ function ModList_RequestReload() {
     ModList_PrepareUnload();
     variable_global_set("__ML_SNAP__", undefined);
     variable_global_set("__ML_APPLIED__", "");
+    variable_global_set("__ML_DISABLED_SCRIPTS__", undefined);
     variable_global_set("__ML_HOOKS__", undefined);
     variable_global_set("__ML_NOOP__", undefined);
     variable_global_set("__ML_RELOADED__", true);
