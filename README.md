@@ -51,7 +51,7 @@ Enabling a mod that declares a SiRanLib dependency also enables a compatible cop
 ## 构建 / Build
 
 ```sh
-python build.py
+python3 build.py
 ```
 
 输出文件为 `Modlist_v1.5.0.zip`。The build checks the packaged script, item records, and all ten language files. [全部模组 / All mods](https://github.com/SiRanOvO/Tinkerlands-mods)
