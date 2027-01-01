@@ -5,10 +5,11 @@ from pathlib import Path
 import zipfile
 
 from siranlib import LANGUAGES, check_version, script_record, verify_package
-from update_catalog import PROJECTS, INDEX
+from update_catalog import PROJECTS
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '1.5.0'
+INDEX = ROOT / 'bundled-updates.json'
+VERSION = '1.5.1'
 PACKAGE_NAME = f'Modlist_v{VERSION}.zip'
 SCRIPT_NAME = 'scripts/Modlist@main.json'
 

@@ -1,0 +1,14 @@
+{
+  "version": "1.5.1",
+  "steam_build_id": "27515571",
+  "sha256": "e0ca2ee7734513737b5472871916b37fe295d6b24dd1beff177eb37f1ef597f3",
+  "scope": "Windows Steam public, isolated main menu with eight companion mods. No saves loaded.",
+  "checks": {
+    "package": 29,
+    "startup_and_ten_languages": 117,
+    "start-chinese_simplified": 24,
+    "start-chinese_traditional": 24,
+    "start-english": 24
+  },
+  "unchanged_spare_items": 16
+}

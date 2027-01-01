@@ -3,7 +3,8 @@ function ModList_Language() {
     if (!variable_global_exists("__LANG_ENUM") || !variable_global_exists("__ALL_LANGS__")) return 0;
     var _langs = variable_global_get("__ALL_LANGS__");
     var _index = variable_global_get("__LANG_ENUM");
-    if (!is_array(_langs) || !is_real(_index) || _index < 0 || _index >= array_length(_langs)) return 0;
+    // A saved menu language can be int64. In-session changes use a real.
+    if (!is_array(_langs) || !is_numeric(_index) || _index < 0 || _index >= array_length(_langs)) return 0;
     return (_langs[_index] == "chinese_simplified" || _langs[_index] == "chinese_traditional") ? 1 : 0;
 }
 

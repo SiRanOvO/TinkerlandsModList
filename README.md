@@ -8,7 +8,7 @@
 
 ## 安装与升级
 
-退出游戏，从 [最新版本](https://github.com/SiRanOvO/TinkerlandsModList/releases/latest) 下载 `Modlist_v1.5.0.zip`，原样放入 Windows Steam 正式版 Tinkerlands 的 `mods` 文件夹。从旧版升级时移出原来的 ModList ZIP，保留 `modlist.ini`。在主菜单点击左上角的「模组」展开列表，点击「全开」可以重新启用全部模组。
+退出游戏，从 [最新版本](https://github.com/SiRanOvO/TinkerlandsModList/releases/latest) 下载 `Modlist_v1.5.1.zip`，原样放入 Windows Steam 正式版 Tinkerlands 的 `mods` 文件夹。从旧版升级时移出原来的 ModList ZIP，保留 `modlist.ini`。在主菜单点击左上角的「模组」展开列表，点击「全开」可以重新启用全部模组。
 
 ### 更新模组
 
@@ -30,7 +30,7 @@ Manage and update your installed mods from the Tinkerlands main menu. Sort mods 
 
 ModList displays curly quotes in mod names and aliases as straight quotes in every language. File names, saved aliases and group membership stay unchanged. Sorting still uses the original text.
 
-Exit the game and download `Modlist_v1.5.0.zip` from the [latest release](https://github.com/SiRanOvO/TinkerlandsModList/releases/latest). Place it in the Windows Steam public build’s `mods` folder without extracting it. When upgrading, remove the previous ModList ZIP and keep `modlist.ini`. Click **MODS** at the top left of the main menu to expand the list. **All On** re-enables all mods.
+Exit the game and download `Modlist_v1.5.1.zip` from the [latest release](https://github.com/SiRanOvO/TinkerlandsModList/releases/latest). Place it in the Windows Steam public build’s `mods` folder without extracting it. When upgrading, remove the previous ModList ZIP and keep `modlist.ini`. Click **MODS** at the top left of the main menu to expand the list. **All On** re-enables all mods.
 
 ### Updating mods
 
@@ -54,6 +54,10 @@ Enabling a mod that declares a SiRanLib dependency also enables a compatible cop
 python3 build.py
 ```
 
-输出文件为 `Modlist_v1.5.0.zip`。The build checks the packaged script, item records, and all ten language files. [全部模组 / All mods](https://github.com/SiRanOvO/Tinkerlands-mods)
+输出文件为 `Modlist_v1.5.1.zip`。The build checks the packaged script, item records, and all ten language files. [全部模组 / All mods](https://github.com/SiRanOvO/Tinkerlands-mods)
+
+构建时读取 `bundled-updates.json` 以复现发布包。游戏在线更新使用主分支的 `updates.json`。
+
+The build uses `bundled-updates.json` to reproduce the release ZIP. In-game updates use `updates.json` on the main branch.
 
 原作者 / Original author — obfy
