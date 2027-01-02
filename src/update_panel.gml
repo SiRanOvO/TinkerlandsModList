@@ -1,6 +1,6 @@
 function ModList_UpdateInput(_u,_x,_y) {
     if (_x >= 304 && _x <= 394 && _y >= 4 && _y <= 26) {
-        ModList_CheckUpdates(_u);
+        if (_u.task == "") ModList_CheckUpdates(_u);
         return;
     }
     if (_y >= 34 && _y <= 60) {

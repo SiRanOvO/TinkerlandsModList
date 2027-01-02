@@ -54,7 +54,7 @@ function ModList_NewUpdateSession() {
     }
     file_find_close();
     return {root:_root, sources:_sources, automatic:_auto, rows:[], installed:[], pending:{}, restart:false,
-            task:"init", active:undefined, tick:0, fallback:false, available:0, failures:0};
+            task:_auto ? "init" : "deferred", active:undefined, tick:0, fallback:false, available:0, failures:0};
 }
 
 function ModList_SwitchZip(_u, _r) {

@@ -112,6 +112,9 @@ function ModList_Scan(_m) {
             }
             _job = ModList_OpenArchive(_name, _size, _dir, _digest);
             _m.mlScanJob = _job;
+            // Decompressing a large ZIP can use a whole frame. Do not also
+            // read and parse its largest script in that same frame.
+            if (get_timer() - _start >= 3000) return;
         }
         if (_job.i < array_length(_job.paths)) {
             var _entry = _job.paths[_job.i];

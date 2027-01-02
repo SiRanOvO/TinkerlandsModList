@@ -67,7 +67,7 @@ variable_global_set("__ML_DRAW__", function()
 			{
 				var _d = _sn.dbs[_i];
 				var _cur = variable_global_get("__DB_" + _d.up);
-				array_push(_lines, "  " + _d.up + ": " + string(array_length(_d.arr)) + " -> " + string(array_length(_cur)) + "  vanilla refs " + string(_d.vidx));
+				array_push(_lines, "  " + _d.up + ": " + string(array_length(_d.arr)) + " -> " + string(array_length(_cur)) + "  vanilla refs " + string(ModList_NativeRefs(_d)));
 			}
 		}
 		var _hk = variable_global_exists("__ML_HOOKS__") ? variable_global_get("__ML_HOOKS__") : undefined;
@@ -240,6 +240,7 @@ variable_global_set("__ML_DRAW__", function()
 		draw_set_halign(fa_left);
 
 		var _view = _m.mlView, _linkHover = -1;
+		var _onText = ModList_Text("ON", _language), _offText = ModList_Text("OFF", _language);
 		for (var _r = 0; _r < _ROWS; _r++)
 		{
 			var _ry = _RY + _r * _RH;
@@ -278,7 +279,7 @@ variable_global_set("__ML_DRAW__", function()
 				draw_rectangle(_X + 8, _ry + 5, _X + 48, _ry + _RH - 7, false);
 				draw_set_halign(fa_center);
 				draw_set_color(c_white);
-				draw_text_transformed(_X + 28, _mid, _on ? ModList_Text("ON", _language) : ModList_Text("OFF", _language), 0.38, 0.38, 0);
+				draw_text_transformed(_X + 28, _mid, _on ? _onText : _offText, 0.38, 0.38, 0);
 				draw_set_halign(fa_left);
 
 				var _label = (_mi < array_length(_m.mlLabels)) ? _m.mlLabels[_mi] : ModList_DisplayName(_base);
@@ -294,7 +295,9 @@ variable_global_set("__ML_DRAW__", function()
 				{
 					_label = ModList_Text("Click X again to remove from list", _language);
 				}
-				ModList_GuiClip(_clip, _guiArea, _X + 56, _ry, _W - 132, _RH);
+				// Ordinary names are already measured and truncated by ModList_Label.
+				var _clipName = _armed || _m.mlEdit == "alias" || _mi >= array_length(_m.mlLabels) || string_pos(chr(10),_label)>0;
+				if (_clipName) ModList_GuiClip(_clip, _guiArea, _X + 56, _ry, _W - 132, _RH);
 				draw_set_color(_armed ? make_color_rgb(255, 150, 150) : (_on ? c_white : c_gray));
 				draw_text_transformed(_X + 58, _mid, _label, 0.45, 0.45, 0);
 				if (!_armed && _mi < array_length(_m.mlLinkLabels) && _m.mlLinkLabels[_mi] != ""
@@ -305,7 +308,7 @@ variable_global_set("__ML_DRAW__", function()
 					draw_text_transformed(_X + 320, _mid, _m.mlLinkLabels[_mi], 0.37, 0.37, 0);
 					draw_set_halign(fa_left);
 				}
-				gpu_set_scissor(_clip);
+				if (_clipName) gpu_set_scissor(_clip);
 
 				if (_custom && !_m.mlFolderEdit)
 				{

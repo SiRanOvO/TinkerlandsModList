@@ -361,6 +361,8 @@ variable_global_set("__ML_UPDATE__", function()
 		for (var _b = 0; is_struct(_snap) && _b < array_length(_snap.dbs); _b++)
 		{
 			var _sd = _snap.dbs[_b];
+			// Missing items alone never require scanning vanilla rows for mod references.
+			if (array_length(_offPat) > 0) ModList_NativeRefs(_sd);
 			// leave dbs alone that nothing disabled touches (and that weren't changed last time)
 			var _needs = variable_struct_exists(_offDb, _sd.up) || (array_length(_offPat) > 0 && (array_length(_sd.arr) > _sd.cnt + 1 || array_length(_sd.vidx) > 0)) || (_sd.up == "ITEM" && array_length(_phAll) > 0);
 			if (!_needs && !_sd.dirty) continue;

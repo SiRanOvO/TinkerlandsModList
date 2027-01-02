@@ -9,7 +9,7 @@ from update_catalog import PROJECTS
 
 ROOT = Path(__file__).resolve().parent
 INDEX = ROOT / 'bundled-updates.json'
-VERSION = '1.5.1'
+VERSION = '1.5.2'
 PACKAGE_NAME = f'Modlist_v{VERSION}.zip'
 SCRIPT_NAME = 'scripts/Modlist@main.json'
 

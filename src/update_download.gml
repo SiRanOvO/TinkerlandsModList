@@ -48,7 +48,7 @@ function ModList_StartUpdates(_u,_row) {
 
 function ModList_UpdateTick(_m) {
     var _u = _m.mlUpdates;
-    if (_u.task == "") return;
+    if (_u.task == "" || _u.task == "deferred") return;
     if (_u.task == "init") {
         // The first menu pass populates mlFiles. Reuse the scanner's digests
         // once it has actually visited those packages.

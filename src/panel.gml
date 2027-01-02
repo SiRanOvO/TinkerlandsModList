@@ -1,8 +1,5 @@
 function ModList_Index(_list, _value) {
-    for (var _i = 0; _i < array_length(_list); _i++) {
-        if (_list[_i] == _value) return _i;
-    }
-    return -1;
+    return array_get_index(_list, _value);
 }
 
 function ModList_Notice(_x, _bottom, _text, _frame) {
@@ -278,6 +275,8 @@ function ModList_Input(_m, _mx, _my, _click, _held, _wheelUp, _wheelDown) {
     if (_m.mlOpen && !_m.mlHdrDown && !_m.mlSbDrag) {
         if (_click && _x >= 204 && _x <= 298 && _y >= 4 && _y <= 26) {
             _m.mlUpdatePage = !_m.mlUpdatePage;
+            // Remember the first visit even if the local scan is still running.
+            if (_m.mlUpdatePage && _m.mlUpdates.task == "deferred") _m.mlUpdates.task = "init";
             _m.mlPop = -1;
             return;
         }
